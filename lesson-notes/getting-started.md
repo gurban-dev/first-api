@@ -83,6 +83,12 @@ A `requirements.txt` file is a plain-text file used in Python projects to list a
 ## Running the Application
 
 ### Start the Development Server
+
+cd into the app subdirectory:
+```powershell
+cd app
+```
+
 Launch the local development server by pointing it to your main Python file:
 ```powershell
 fastapi dev main.py
@@ -90,3 +96,5 @@ fastapi dev main.py
 
 * **Local Development Link:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
 * **Port Configuration:** The server listens for incoming HTTP requests on port number **8000**.
+
+* **View All the Books:** [http://127.0.0.1:8000/view-books/](http://127.0.0.1:8000/view-books/)

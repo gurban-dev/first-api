@@ -1,4 +1,5 @@
-const bookList = document.getElementById("book-list");
+import { bookList } from "./dom.js";
+
 const replacePanel = document.getElementById("replace-panel");
 const patchPanel = document.getElementById("patch-panel");
 const replaceBookForm = document.getElementById("replace-book-form");

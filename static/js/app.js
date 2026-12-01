@@ -1,3 +1,5 @@
+import { bookList } from "./dom.js";
+
 const bookForm = document.getElementById("book-form");
 const titleInput = document.getElementById("title");
 const authorInput = document.getElementById("author");
@@ -7,7 +9,6 @@ const buttonText = document.getElementById("button-text");
 const buttonSpinner = document.getElementById("button-spinner");
 
 const feedback = document.getElementById("feedback");
-const bookList = document.getElementById("book-list");
 const bookCount = document.getElementById("book-count");
 
 // This file is where the frontend communicates with the backend.
@@ -107,6 +108,8 @@ function addBookToList(book) {
 // event is a parameter that contains information about the event
 // that occurred.
 bookForm.addEventListener("submit", async (event) => {
+    console.log("bookForm addEventListener entered.");
+
     event.preventDefault();
 
     const title = titleInput.value.trim();
