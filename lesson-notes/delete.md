@@ -1,5 +1,19 @@
 # How deleting a book works
 
+The DELETE feature is intentionally not implemented in the app yet. Use this guide to add it. The snippets show the code and the project areas they belong in; your job is to place the snippets and connect the steps.
+
+## Find the right files
+
+- `templates/index.html` renders books and their PUT/PATCH action buttons. Add a DELETE action beside them.
+- `static/js/app.js` builds a new book item after a successful POST. Add the same DELETE action there so newly added books can also be deleted.
+- `static/js/books.js` stores the selected book, handles clicks, sends PUT/PATCH requests, and updates the page. Extend its click handler and request/response logic for DELETE.
+- `app/routers/books.py` contains the book API routes. Add the DELETE route there.
+- `app/database.py` provides `get_connection()` and creates the `books` table, whose unique `id` identifies the row to delete.
+
+`app/main.py` already imports and registers `books.router` with `app.include_router(books.router)`. The imports `HTTPException` and `get_connection`, and the `router = APIRouter()` object, already exist in `app/routers/books.py`; no new router or main-app registration is needed.
+
+The `/view-books` page is served by `app/routers/pages.py`. It fetches book rows and renders `templates/index.html`, which receives each book's ID, title, and author. The DELETE API route is separate from that page route: browser JavaScript calls it when the user clicks the new action.
+
 ## The flow at a glance
 
 ```text
@@ -29,7 +43,7 @@ In `templates/index.html`, every book is rendered with its ID in a data attribut
 </button>
 ```
 
-The **Delete Book** action is in the same book item:
+Add the **Delete Book** action inside the existing `.book-actions` element, beside the PUT and PATCH buttons:
 
 ```html
 <button type="button" data-action="delete">
@@ -37,7 +51,7 @@ The **Delete Book** action is in the same book item:
 </button>
 ```
 
-When JavaScript creates a new book after a POST request, it must also add the same action button. In `static/js/app.js`, the relevant code is:
+When JavaScript creates a new book after a POST request, add the same action button there. In `static/js/app.js`, the relevant code is:
 
 ```javascript
 const deleteButton = document.createElement("button");
@@ -69,7 +83,7 @@ if (actionButton.dataset.action === "delete") {
 }
 ```
 
-The selected book was saved when its title button was clicked:
+The selected book is saved when its title button is clicked:
 
 ```javascript
 selectedBook = {
@@ -81,9 +95,28 @@ selectedBook = {
 
 So clicking **Delete Book** calls `sendUpdate` with the HTTP method `DELETE`. The `null` means this request has no JSON body: the ID in the URL is enough to say which book to delete.
 
+The current click handler has a guard that allows only `put` and `patch`. Update it to also allow `delete`, then add a DELETE branch in the existing `bookList` listener:
+
+```javascript
+if (!actionButton || !selectedBook) {
+    return;
+}
+
+if (!["put", "patch", "delete"].includes(actionButton.dataset.action)) {
+    return;
+}
+
+if (actionButton.dataset.action === "delete") {
+    sendUpdate("DELETE", null);
+    return;
+}
+```
+
+The early `return` keeps a delete click from opening or submitting either edit form.
+
 ## 3. `fetch` sends the HTTP request
 
-Inside `sendUpdate`, JavaScript maps the method to the endpoint name and constructs the URL:
+Inside `sendUpdate`, JavaScript maps the method to the endpoint name and constructs the URL. The current code maps PUT to `replace-book` and PATCH to `update-book`; extend it so DELETE maps to `delete-book`:
 
 ```javascript
 const endpoint = method === "PUT"
@@ -113,6 +146,8 @@ DELETE /delete-book/12
 ```
 
 There is no request body and no `Content-Type` header. The `await` pauses this function until the server responds. `response.json()` reads the response body as JSON.
+
+The current `sendUpdate` adds a JSON header and body only when `body !== null`, so calling it with `sendUpdate("DELETE", null)` sends a bodyless DELETE request. Keep its `response.ok` check so a 404 is handled as an error.
 
 ## 4. FastAPI matches the route
 
@@ -152,7 +187,7 @@ connection.close()
 return {"id": book_id, "message": "Book deleted successfully"}
 ```
 
-Here is the complete endpoint to recreate:
+Here is the complete endpoint to add to `app/routers/books.py`, alongside the existing create, replace, and update routes:
 
 ```python
 @router.delete("/delete-book/{book_id}")
@@ -203,7 +238,9 @@ if (!response.ok) {
 
 For success, the DELETE branch removes the matching book item from the page, reduces the displayed count, and shows an empty-state message if no books remain. It also clears the selected book and reports success. The database change happens on the server; removing the list item updates the current page without requiring a full reload.
 
-The UI update happens only after the server responds successfully. The essential code is:
+The existing `sendUpdate` function is shared by PUT and PATCH. After checking `response.ok`, it currently treats the response as a book object containing `id`, `title`, and `author`. A DELETE response contains `id` and `message` instead. Add the DELETE handling before the generic `selectedBook = data` update code. After handling deletion, return so the function does not try to update the title and author from the DELETE response.
+
+The UI update happens only after the server responds successfully. Add a DELETE-specific branch after the response succeeds and the selected `bookButton` is found, but before the generic code that copies `data.title` and `data.author` into the page. The essential code is:
 
 ```javascript
 if (method === "DELETE") {
@@ -226,10 +263,13 @@ if (method === "DELETE") {
     selectedBook = null;
     hideEditPanels();
     updateStatus.textContent = "Book deleted successfully.";
+    return;
 }
 ```
 
-The red button style in `static/css/styles.css` is optional; it does not perform the deletion:
+That `return` is important: the remaining PUT/PATCH response code expects `data.title` and `data.author`, which the DELETE response does not contain.
+
+You can optionally add a red button style to `static/css/styles.css`; styling does not perform the deletion:
 
 ```css
 .delete-book-button {

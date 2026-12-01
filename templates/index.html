@@ -10,7 +10,7 @@
         href="{{ url_for('static', path='/css/styles.css') }}"
     >
     <script
-        src="{{ url_for('static', path='/js/books.js') }}?v=2"
+        src="{{ url_for('static', path='/js/books.js') }}?v=5"
         defer
     ></script>
     <script
@@ -82,7 +82,7 @@
                         <label for="replace-author">Author(s)</label>
                         <input id="replace-author" type="text" maxlength="120" required>
                     </div>
-                    <button type="submit">Send PUT request</button>
+                    <button type="submit" disabled>Send PUT request</button>
                 </form>
             </section>
 
@@ -101,7 +101,7 @@
                         <label id="patch-value-label" for="patch-value">New title</label>
                         <input id="patch-value" type="text" maxlength="200" required>
                     </div>
-                    <button type="submit">Send PATCH request</button>
+                    <button type="submit" disabled>Send PATCH request</button>
                 </form>
             </section>
 

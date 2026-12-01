@@ -5,9 +5,11 @@ const replaceBookForm = document.getElementById("replace-book-form");
 const patchBookForm = document.getElementById("patch-book-form");
 const replaceTitleInput = document.getElementById("replace-title");
 const replaceAuthorInput = document.getElementById("replace-author");
+const replaceSubmitButton = replaceBookForm.querySelector('button[type="submit"]');
 const patchField = document.getElementById("patch-field");
 const patchValueLabel = document.getElementById("patch-value-label");
 const patchValue = document.getElementById("patch-value");
+const patchSubmitButton = patchBookForm.querySelector('button[type="submit"]');
 const updateStatus = document.getElementById("update-status");
 let selectedBook = null;
 
@@ -56,6 +58,7 @@ bookList.addEventListener("click", (event) => {
             `Selected: ${selectedBook.title} (ID: ${selectedBook.id})`;
         replaceTitleInput.value = selectedBook.title;
         replaceAuthorInput.value = selectedBook.author;
+        updateReplaceSubmitButton();
         replacePanel.hidden = false;
     } else if (actionButton.dataset.action === "patch") {
         document.getElementById("patch-selected-book").textContent =
@@ -65,17 +68,34 @@ bookList.addEventListener("click", (event) => {
         patchPanel.hidden = false;
     }
 });
+
+function updateReplaceSubmitButton() {
+    replaceSubmitButton.disabled = !selectedBook ||
+        (replaceTitleInput.value.trim() === selectedBook.title &&
+            replaceAuthorInput.value.trim() === selectedBook.author);
+}
+
+replaceTitleInput.addEventListener("input", updateReplaceSubmitButton);
+replaceAuthorInput.addEventListener("input", updateReplaceSubmitButton);
+
 function updatePatchField() {
     const field = patchField.value;
     const fieldLabel = field === "title" ? "title" : "author";
 
     patchValueLabel.textContent = `New ${fieldLabel}`;
     patchValue.maxLength = field === "title" ? 200 : 120;
-    patchValue.value = "";
+    patchValue.value = selectedBook ? selectedBook[field] : "";
     patchValue.placeholder = `Enter a new ${fieldLabel}`;
+    updatePatchSubmitButton();
+}
+
+function updatePatchSubmitButton() {
+    patchSubmitButton.disabled = !selectedBook ||
+        patchValue.value.trim() === selectedBook[patchField.value];
 }
 
 patchField.addEventListener("change", updatePatchField);
+patchValue.addEventListener("input", updatePatchSubmitButton);
 
 async function sendUpdate(method, body) {
     if (!selectedBook) {
@@ -113,6 +133,8 @@ async function sendUpdate(method, body) {
         bookButton.querySelector(".book-list-author").textContent = data.author;
         replaceTitleInput.value = data.title;
         replaceAuthorInput.value = data.author;
+        updateReplaceSubmitButton();
+        updatePatchSubmitButton();
         updateStatus.textContent = `Book ${method} request succeeded.`;
     } catch (error) {
         updateStatus.textContent = error.message;
