@@ -48,7 +48,7 @@ bookList.addEventListener("click", (event) => {
         return;
     }
 
-    if (actionButton.dataset.action !== "put" && actionButton.dataset.action !== "patch") {
+    if (!["put", "patch", "delete"].includes(actionButton.dataset.action)) {
         return;
     }
 
@@ -57,16 +57,26 @@ bookList.addEventListener("click", (event) => {
     if (actionButton.dataset.action === "put") {
         document.getElementById("put-selected-book").textContent =
             `Selected: ${selectedBook.title} (ID: ${selectedBook.id})`;
+
         replaceTitleInput.value = selectedBook.title;
         replaceAuthorInput.value = selectedBook.author;
+
         updateReplaceSubmitButton();
+
         replacePanel.hidden = false;
     } else if (actionButton.dataset.action === "patch") {
         document.getElementById("patch-selected-book").textContent =
             `Selected: ${selectedBook.title} (ID: ${selectedBook.id})`;
+
         patchField.value = "title";
+
         updatePatchField();
+
         patchPanel.hidden = false;
+    } else if (actionButton.dataset.action === "delete") {
+        sendUpdate("DELETE", null);
+
+        return;
     }
 });
 
@@ -101,31 +111,76 @@ patchValue.addEventListener("input", updatePatchSubmitButton);
 async function sendUpdate(method, body) {
     if (!selectedBook) {
         updateStatus.textContent = "Select a book first.";
+
         return;
     }
 
-    const endpoint = method === "PUT" ? "replace-book" : "update-book";
+    // Nested/chained ternary operator:
+    // condition1 ? expression_if_true : condition2 ? expression_if_true
+    // : expression_if_false
+
+    // If the method is equal to "PUT", assign "replace-book" to endpoint.
+    // If the method is equal to "PATCH", assign "update-book" to endpoint.
+    // Else, assign "delete-book" to endpoint.
+    const endpoint = method === "PUT"
+        ? "replace-book"
+        : method === "PATCH"
+            ? "update-book"
+            : "delete-book";
 
     try {
+        // Create a POJO (plain old JavaScript object) specifying
+        // the HTTP method.
         const options = { method };
+
         if (body !== null) {
             options.headers = { "Content-Type": "application/json" };
             options.body = JSON.stringify(body);
         }
 
+        // await waits for the request to complete.
         const response = await fetch(`/${endpoint}/${selectedBook.id}`, options);
+
+        // Access the data that was sent back by the request.
+
+        // .json() converts the JSON (JavaScript object notation)
+        // response from the FastAPI into a JavaScript object.
         const data = await response.json();
+
+        // Example of a JavaScript object:
+        // {
+        //     "id": book_id,
+        //     "message": "Book deleted successfully"
+        // }
 
         if (!response.ok) {
             const message = typeof data.detail === "string"
                 ? data.detail
                 : `Request failed (${response.status}).`;
+
             throw new Error(message);
         }
 
         const bookButton = document.querySelector(
             `button[data-book-id="${selectedBook.id}"]`
         );
+
+        if (method === "DELETE") {
+            bookButton.closest(".book-item").remove();
+
+            const bookCount = document.getElementById("book-count");
+            const newCount = Number(bookCount.dataset.count) - 1;
+            bookCount.dataset.count = newCount;
+            bookCount.textContent = newCount === 0
+                ? "There are no books in your collection yet."
+                : `${newCount} book${newCount === 1 ? "" : "s"} in your collection.`;
+            document.getElementById("book-guidance").hidden = newCount === 0;
+
+            selectedBook = null;
+            hideEditPanels();
+            updateStatus.textContent = data.message;
+            return;
+        }
 
         selectedBook = data;
         bookButton.dataset.title = data.title;

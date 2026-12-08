@@ -48,8 +48,6 @@ function getErrorMessage(data) {
 }
 
 function addBookToList(book) {
-    document.getElementById("empty-books-message")?.remove();
-
     const item = document.createElement("li");
     item.className = "book-item";
 
@@ -84,13 +82,27 @@ function addBookToList(book) {
     patchButton.dataset.action = "patch";
     patchButton.textContent = "Update One Field (PATCH request)";
 
-    actions.append(putButton, patchButton);
+    // Create a DELETE dynamically using JavaScript and insert
+    // it into an existing HTML element.
+
+    // Dynamically in this sense means that JavaScript is creating
+    // an HTML element while the webpage is running as opposed to
+    // having these HTML elements written directly into the index.html
+    // file beforehand.
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-book-button";
+    deleteButton.dataset.action = "delete";
+    deleteButton.textContent = "Delete Book (DELETE request)";
+
+    actions.append(putButton, patchButton, deleteButton);
     item.append(bookButton, actions);
     bookList.append(item);
 
     const newCount = Number(bookCount.dataset.count) + 1;
     bookCount.dataset.count = newCount;
     bookCount.textContent = `${newCount} book${newCount === 1 ? "" : "s"} in your collection.`;
+    document.getElementById("book-guidance").hidden = false;
 }
 
 // addEventListener() allows us to listen for an event that happens

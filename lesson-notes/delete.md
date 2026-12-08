@@ -2,19 +2,19 @@
 
 [View this on GitHub](https://github.com/gurban-dev/first-api/blob/main/lesson-notes/delete.md)
 
-The DELETE feature is intentionally not implemented in the app yet. Use this guide to add it. The snippets show the code and the project areas they belong in; your job is to place the snippets and connect the steps.
+This guide follows a DELETE request through the book app. The DELETE button, request, and API route are implemented in the project; use the walkthrough and code snippets to understand how the parts fit together and how to recreate the pattern for another resource.
 
 ## Find the right files
 
-- `templates/index.html` renders books and their PUT/PATCH action buttons. Add a DELETE action beside them.
-- `static/js/app.js` builds a new book item after a successful POST. Add the same DELETE action there so newly added books can also be deleted.
-- `static/js/books.js` stores the selected book, handles clicks, sends PUT/PATCH requests, and updates the page. Extend its click handler and request/response logic for DELETE. It imports the shared list element from `static/js/dom.js`.
-- `app/routers/books.py` contains the book API routes. Add the DELETE route there.
+- `templates/index.html` renders each book with PUT, PATCH, and DELETE action buttons.
+- `static/js/app.js` builds a new book item and adds the same three actions after a successful POST.
+- `static/js/books.js` stores the selected book, handles all three actions, sends requests, and updates the page. It imports the shared list element from `static/js/dom.js`.
+- `app/routers/books.py` contains the POST, PUT, PATCH, and DELETE API routes.
 - `app/database.py` provides `get_connection()` and creates the `books` table, whose unique `id` identifies the row to delete.
 
 `app/main.py` already imports and registers `books.router` with `app.include_router(books.router)`. The imports `HTTPException` and `get_connection`, and the `router = APIRouter()` object, already exist in `app/routers/books.py`; no new router or main-app registration is needed.
 
-The `/view-books` page is served by `app/routers/pages.py`. It fetches book rows and renders `templates/index.html`, which receives each book's ID, title, and author. The DELETE API route is separate from that page route: browser JavaScript calls it when the user clicks the new action.
+The `/view-books` page is served by `app/routers/pages.py`. It fetches book rows and renders `templates/index.html`, which receives each book's ID, title, and author. The DELETE API route is separate from that page route: browser JavaScript calls it when the user clicks the action.
 
 This guide uses the endpoint naming pattern already used by this app, `/delete-book/{book_id}`. `lesson-notes/http-methods-template.md` is a separate practice template that uses `/books/{book_id}` for its TODO routes; don't mix those paths. The route declaration and the URL in `fetch()` must use the same path.
 
@@ -47,7 +47,7 @@ In `templates/index.html`, every book is rendered with its ID in a data attribut
 </button>
 ```
 
-Add the **Delete Book** action inside the existing `.book-actions` element, beside the PUT and PATCH buttons:
+In `templates/index.html`, the **Delete Book** action is inside the existing `.book-actions` element, beside the PUT and PATCH buttons:
 
 ```html
 <button type="button" data-action="delete">
@@ -55,7 +55,7 @@ Add the **Delete Book** action inside the existing `.book-actions` element, besi
 </button>
 ```
 
-When JavaScript creates a new book after a POST request, add the delete button in `addBookToList(book)` in `static/js/app.js`. Find where `patchButton` is created, then put this code immediately after its setup and before the existing `actions.append(...)` line:
+When JavaScript creates a new book after a POST request, it also creates the delete button in `addBookToList(book)` in `static/js/app.js`. Find where `patchButton` is created, then find this code immediately after its setup and before `actions.append(...)`:
 
 ```javascript
 const deleteButton = document.createElement("button");
@@ -67,7 +67,7 @@ deleteButton.textContent = "Delete Book (DELETE request)";
 actions.append(putButton, patchButton, deleteButton);
 ```
 
-Replace the existing `actions.append(putButton, patchButton)` line with the three-button version shown above; don't leave both append calls. The `deleteButton.className = "delete-book-button"` line is optional: it gives CSS a class name to target when styling this button. This class name is a **CSS hook**; for example, a `.delete-book-button` rule could make the button red. The project does not currently define styles for that class, so the delete action still works if you omit the line. Keep `deleteButton.dataset.action = "delete"`; `books.js` uses that value to recognize the delete action.
+The final append call includes all three action buttons. The `deleteButton.className = "delete-book-button"` line is optional: it gives CSS a class name to target when styling this button. This class name is a **CSS hook**; for example, a `.delete-book-button` rule could make the button red. The project does not currently define styles for that class, so the delete action still works if you omit the line. Keep `deleteButton.dataset.action = "delete"`; `books.js` uses that value to recognize the delete action.
 
 The book ID is important: titles and authors can repeat, but the database ID identifies one particular row. Clicking a book first reveals its actions and stores its ID in `selectedBook` in `static/js/books.js`.
 
@@ -85,7 +85,7 @@ selectedBook = {
 };
 ```
 
-The current click handler has a guard that allows only `put` and `patch`. Update it to also allow `delete`, then add a DELETE branch in the existing `bookList` listener:
+The click handler's guard accepts `put`, `patch`, and `delete`. Its DELETE branch calls `sendUpdate` with the method and no request body:
 
 ```javascript
 if (!actionButton || !selectedBook) {
@@ -108,7 +108,7 @@ The `sendUpdate("DELETE", null)` call uses the selected book's ID. The `null` me
 
 ## 3. `fetch` sends the HTTP request
 
-Inside `sendUpdate`, JavaScript maps the method to the endpoint name and constructs the URL. The current code maps PUT to `replace-book` and PATCH to `update-book`; extend it so DELETE maps to `delete-book`:
+Inside `sendUpdate`, JavaScript maps each method to the matching endpoint name and constructs the URL:
 
 ```javascript
 const endpoint = method === "PUT"
@@ -179,7 +179,7 @@ connection.close()
 return {"id": book_id, "message": "Book deleted successfully"}
 ```
 
-Here is the complete endpoint to add to `app/routers/books.py`, alongside the existing create, replace, and update routes. The file already imports `HTTPException` and `get_connection`, so these imports are ready to use:
+Here is the complete DELETE endpoint in `app/routers/books.py`, alongside the create, replace, and update routes. The file already imports `HTTPException` and `get_connection`:
 
 ```python
 @router.delete("/delete-book/{book_id}")
@@ -228,11 +228,11 @@ if (!response.ok) {
 }
 ```
 
-For success, the DELETE branch removes the matching book item from the page, reduces the displayed count, and shows an empty-state message if no books remain. It also clears the selected book and reports success. The database change happens on the server; removing the list item updates the current page without requiring a full reload.
+For success, the DELETE branch removes the matching book item from the page and updates the displayed count. The count paragraph is the single place that says “There are no books in your collection yet.” when the collection is empty. The selection guidance is shown only while at least one book is displayed. The database change happens on the server; removing the list item updates the current page without requiring a full reload.
 
-The existing `sendUpdate` function is shared by PUT and PATCH. After checking `response.ok`, it currently treats the response as a book object containing `id`, `title`, and `author`. A DELETE response contains `id` and `message` instead. Add the DELETE handling before the generic `selectedBook = data` update code. After handling deletion, return so the function does not try to update the title and author from the DELETE response.
+The existing `sendUpdate` function is shared by PUT, PATCH, and DELETE. After checking `response.ok`, it finds the button for the selected book. It handles DELETE before the generic `selectedBook = data` update code. This order matters: a DELETE response contains `id` and `message`, while the PUT/PATCH response contains the book's `id`, `title`, and `author`.
 
-The UI update happens only after the server responds successfully. Add a DELETE-specific branch after the response succeeds and the selected `bookButton` is found, but before the generic code that copies `data.title` and `data.author` into the page. The essential code is:
+The UI update happens only after the server responds successfully. In `static/js/books.js`, the DELETE-specific branch comes after the response succeeds and the selected `bookButton` is found, but before the generic code that copies `data.title` and `data.author` into the page:
 
 ```javascript
 if (method === "DELETE") {
@@ -244,22 +244,20 @@ if (method === "DELETE") {
     bookCount.textContent = newCount === 0
         ? "There are no books in your collection yet."
         : `${newCount} book${newCount === 1 ? "" : "s"} in your collection.`;
-
-    if (newCount === 0) {
-        const emptyMessage = document.createElement("li");
-        emptyMessage.id = "empty-books-message";
-        emptyMessage.textContent = "There are no books in your collection yet.";
-        bookList.append(emptyMessage);
-    }
+            document.getElementById("book-guidance").hidden = newCount === 0;
 
     selectedBook = null;
     hideEditPanels();
-    updateStatus.textContent = "Book deleted successfully.";
+    updateStatus.textContent = data.message;
     return;
 }
 ```
 
-That `return` is important: the remaining PUT/PATCH response code expects `data.title` and `data.author`, which the DELETE response does not contain.
+`bookButton` is the button that displays the selected book. Its closest ancestor with class `book-item` is the `<li>` containing both the book button and its action buttons. Calling `.remove()` on that `<li>` removes the deleted book entry from the page. It does not remove a tag from the `index.html` template; it removes the rendered instance from the browser's current DOM.
+
+This runs only after `response.ok` is true, so a failed DELETE (such as a 404) leaves the book visible. After removing the item, JavaScript updates the displayed count and hides the `book-guidance` subtitle if no books remain. The count paragraph already displays the empty-state message, so no extra list item is created. JavaScript also clears the selection, displays the message returned by the API, and returns early. That `return` prevents the remaining PUT/PATCH response code from trying to read `data.title` and `data.author`, which the DELETE response does not contain.
+
+The same guidance message is kept in sync when books are added. `index.html` initially hides it if the server renders an empty list, `app.js` shows it after a successful POST adds a book, and `books.js` hides it after deleting the last book.
 
 You can optionally add a red button style to `static/css/styles.css`; styling does not perform the deletion:
 
@@ -275,7 +273,7 @@ You can optionally add a red button style to `static/css/styles.css`; styling do
 
 ## Implementation checklist
 
-Try implementing this flow in a small practice route or another resource before copying the existing code. Check that your solution:
+To practice, recreate this flow for another resource. Check that your solution:
 
 1. Gives each rendered item a unique ID the browser can read.
 2. Sends a DELETE request to a URL containing that ID when the delete action is clicked.

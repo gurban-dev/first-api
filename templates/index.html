@@ -11,12 +11,12 @@
     >
     <script
         type="module"
-        src="{{ url_for('static', path='/js/books.js') }}?v=5"
+        src="{{ url_for('static', path='/js/books.js') }}?v=7"
         defer
     ></script>
     <script
         type="module"
-        src="{{ url_for('static', path='/js/app.js') }}"
+        src="{{ url_for('static', path='/js/app.js') }}?v=2"
         defer
     ></script>
 </head>
@@ -31,7 +31,9 @@
             <header class="card-header">
                 <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
                 <h1 id="page-title">Your books</h1>
-                <p class="subtitle">Select a book to choose how to update it.</p>
+                <p id="book-guidance" class="subtitle" {% if not books %}hidden{% endif %}>
+                    Select a book to choose how to update it.
+                </p>
             </header>
 
             <p id="book-count" class="library-status" data-count="{{ books|length }}" role="status" aria-live="polite">
@@ -62,13 +64,16 @@
                         <button type="button" data-action="put">
                             Replace Book <span>(PUT request)</span>
                         </button>
+
                         <button type="button" data-action="patch">
                             Update One Field <span>(PATCH request)</span>
                         </button>
+
+                        <button type="button" data-action="delete">
+                            Delete Book <span>(DELETE request)</span>
+                        </button>
                     </div>
                 </li>
-                {% else %}
-                <li id="empty-books-message">There are no books in your collection yet.</li>
                 {% endfor %}
             </ul>
 

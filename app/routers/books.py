@@ -155,3 +155,31 @@ def update_book(book_id: int, book: BookPatch):
     connection.close()
 
     return dict(updated_book)
+
+# book_id = 4
+# DELETE FROM books WHERE id = ?
+#
+@router.delete("/delete-book/{book_id}")
+def delete_book(book_id: int):
+    connection = get_connection()
+
+    cursor = connection.execute(
+        "DELETE FROM books WHERE id = ?",
+        (book_id,)
+    )
+
+    # None of the rows in the database table 'books' were affected
+    # by the SQLite statement:
+    if cursor.rowcount == 0:
+        connection.close()
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    connection.commit()
+    connection.close()
+
+    # FastAPI converts this Python dictionary into a JSON
+    # HTTP response.
+    return {
+        "id": book_id,
+        "message": "Book deleted successfully"
+    }
