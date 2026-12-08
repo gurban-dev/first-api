@@ -20,32 +20,28 @@ git clone <https_link_for_github_repo>
 git clone https://github.com/gurban-dev/first-api.git
 ```
 
-### Stashing and Pulling Changes
-
-Temporarily save uncommitted local changes to clear the working directory:
+Download the latest remote changes:
 ```bash
-git stash
+git fetch origin
 ```
 
-or
+Make the local tracked files match GitHub:
 
-Discard the local changes:
 ```bash
-git reset --hard HEAD
+git reset --hard origin/main
 ```
 
 Tracked files: Files that Git already knows about. Usually they were committed previously.
 
-HEAD: A reference to your current commit, meaning the lastest commit on your branch.
-
 --hard: Resets the working directory and staging area to match that latest commit.
+
+Removes untracked local files and directories that aren't on GitHub:
+
+```bash
+git clean -fd
+```
 
 Fetch updates from the remote GitHub repository and merge them into the current branch:
 ```bash
 git pull
-```
-
-Restore the saved local changes and remove them from the stash list:
-```bash
-git stash pop
 ```
