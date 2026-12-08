@@ -162,4 +162,3 @@ patchBookForm.addEventListener("submit", (event) => {
 
     sendUpdate("PATCH", { [patchField.value]: value });
 });
-

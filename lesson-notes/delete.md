@@ -1,5 +1,7 @@
 # How deleting a book works
 
+[View this on GitHub](https://github.com/gurban-dev/first-api/blob/main/lesson-notes/delete.md)
+
 The DELETE feature is intentionally not implemented in the app yet. Use this guide to add it. The snippets show the code and the project areas they belong in; your job is to place the snippets and connect the steps.
 
 ## Find the right files
@@ -53,7 +55,7 @@ Add the **Delete Book** action inside the existing `.book-actions` element, besi
 </button>
 ```
 
-When JavaScript creates a new book after a POST request, add the same action button there. In `static/js/app.js`, the relevant code is:
+When JavaScript creates a new book after a POST request, add the delete button in `addBookToList(book)` in `static/js/app.js`. Find where `patchButton` is created, then put this code immediately after its setup and before the existing `actions.append(...)` line:
 
 ```javascript
 const deleteButton = document.createElement("button");
@@ -65,7 +67,7 @@ deleteButton.textContent = "Delete Book (DELETE request)";
 actions.append(putButton, patchButton, deleteButton);
 ```
 
-The class is only used for optional visual styling. The `data-action` value lets the click handler distinguish this button from the PUT and PATCH buttons. In `app.js`, replace the existing `actions.append(putButton, patchButton)` line with the three-button version shown above.
+Replace the existing `actions.append(putButton, patchButton)` line with the three-button version shown above; don't leave both append calls. The `deleteButton.className = "delete-book-button"` line is optional: it gives CSS a class name to target when styling this button. This class name is a **CSS hook**; for example, a `.delete-book-button` rule could make the button red. The project does not currently define styles for that class, so the delete action still works if you omit the line. Keep `deleteButton.dataset.action = "delete"`; `books.js` uses that value to recognize the delete action.
 
 The book ID is important: titles and authors can repeat, but the database ID identifies one particular row. Clicking a book first reveals its actions and stores its ID in `selectedBook` in `static/js/books.js`.
 
