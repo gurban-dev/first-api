@@ -6,13 +6,15 @@ The DELETE feature is intentionally not implemented in the app yet. Use this gui
 
 - `templates/index.html` renders books and their PUT/PATCH action buttons. Add a DELETE action beside them.
 - `static/js/app.js` builds a new book item after a successful POST. Add the same DELETE action there so newly added books can also be deleted.
-- `static/js/books.js` stores the selected book, handles clicks, sends PUT/PATCH requests, and updates the page. Extend its click handler and request/response logic for DELETE.
+- `static/js/books.js` stores the selected book, handles clicks, sends PUT/PATCH requests, and updates the page. Extend its click handler and request/response logic for DELETE. It imports the shared list element from `static/js/dom.js`.
 - `app/routers/books.py` contains the book API routes. Add the DELETE route there.
 - `app/database.py` provides `get_connection()` and creates the `books` table, whose unique `id` identifies the row to delete.
 
 `app/main.py` already imports and registers `books.router` with `app.include_router(books.router)`. The imports `HTTPException` and `get_connection`, and the `router = APIRouter()` object, already exist in `app/routers/books.py`; no new router or main-app registration is needed.
 
 The `/view-books` page is served by `app/routers/pages.py`. It fetches book rows and renders `templates/index.html`, which receives each book's ID, title, and author. The DELETE API route is separate from that page route: browser JavaScript calls it when the user clicks the new action.
+
+This guide uses the endpoint naming pattern already used by this app, `/delete-book/{book_id}`. `lesson-notes/http-methods-template.md` is a separate practice template that uses `/books/{book_id}` for its TODO routes; don't mix those paths. The route declaration and the URL in `fetch()` must use the same path.
 
 ## The flow at a glance
 
@@ -63,25 +65,13 @@ deleteButton.textContent = "Delete Book (DELETE request)";
 actions.append(putButton, patchButton, deleteButton);
 ```
 
-The class is only used for its visual styling. The `data-action` value lets the click handler distinguish this button from the PUT and PATCH buttons.
+The class is only used for optional visual styling. The `data-action` value lets the click handler distinguish this button from the PUT and PATCH buttons. In `app.js`, replace the existing `actions.append(putButton, patchButton)` line with the three-button version shown above.
 
 The book ID is important: titles and authors can repeat, but the database ID identifies one particular row. Clicking a book first reveals its actions and stores its ID in `selectedBook` in `static/js/books.js`.
 
 ## 2. JavaScript handles the click
 
 `books.js` registers one click listener on the list. This is called **event delegation**: clicks on buttons inside the list bubble up to the list, where the handler checks which button was clicked.
-
-```javascript
-const actionButton = event.target.closest("button[data-action]");
-
-if (!actionButton || !selectedBook) {
-    return;
-}
-
-if (actionButton.dataset.action === "delete") {
-    sendUpdate("DELETE", null);
-}
-```
 
 The selected book is saved when its title button is clicked:
 
@@ -92,8 +82,6 @@ selectedBook = {
     author: button.dataset.author
 };
 ```
-
-So clicking **Delete Book** calls `sendUpdate` with the HTTP method `DELETE`. The `null` means this request has no JSON body: the ID in the URL is enough to say which book to delete.
 
 The current click handler has a guard that allows only `put` and `patch`. Update it to also allow `delete`, then add a DELETE branch in the existing `bookList` listener:
 
@@ -113,6 +101,8 @@ if (actionButton.dataset.action === "delete") {
 ```
 
 The early `return` keeps a delete click from opening or submitting either edit form.
+
+The `sendUpdate("DELETE", null)` call uses the selected book's ID. The `null` means this request has no JSON body; its URL identifies the book to delete.
 
 ## 3. `fetch` sends the HTTP request
 
@@ -187,7 +177,7 @@ connection.close()
 return {"id": book_id, "message": "Book deleted successfully"}
 ```
 
-Here is the complete endpoint to add to `app/routers/books.py`, alongside the existing create, replace, and update routes:
+Here is the complete endpoint to add to `app/routers/books.py`, alongside the existing create, replace, and update routes. The file already imports `HTTPException` and `get_connection`, so these imports are ready to use:
 
 ```python
 @router.delete("/delete-book/{book_id}")
@@ -299,3 +289,9 @@ Try implementing this flow in a small practice route or another resource before 
 - What does `cursor.rowcount == 0` tell the route?
 - What is the difference between deleting the database row and removing its HTML element?
 - If the server returns 404, should JavaScript remove the item from the page? Why?
+
+## Suggested manual checks after implementation
+
+1. Delete an existing book. Expect a successful JSON response, the book to disappear from the list, and the displayed count to decrease.
+2. Delete the final book. Expect the empty-collection message to appear.
+3. Send DELETE for an ID that is not in the database, such as through `/docs`. Expect `404 Not Found` and verify that the page did not remove any book.
