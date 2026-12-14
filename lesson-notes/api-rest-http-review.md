@@ -6,7 +6,7 @@ This review connects the ideas behind APIs, REST, and HTTP to the book applicati
 
 After reading this, you should be able to:
 
-- Explain what an API, FastAPI, a web API, and a REST API are.
+- Explain what an API, FastAPI, a web API and a REST API are.
 - Describe how HTTP methods and URLs identify an operation on a resource.
 - Trace a POST request from a browser form into a database row and back.
 - Describe the current book routes accurately, including the difference between an HTML page and a JSON API response.
