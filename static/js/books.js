@@ -169,11 +169,15 @@ async function sendUpdate(method, body) {
             bookButton.closest(".book-item").remove();
 
             const bookCount = document.getElementById("book-count");
+
             const newCount = Number(bookCount.dataset.count) - 1;
+
             bookCount.dataset.count = newCount;
+
             bookCount.textContent = newCount === 0
                 ? "There are no books in your collection yet."
                 : `${newCount} book${newCount === 1 ? "" : "s"} in your collection.`;
+
             document.getElementById("book-guidance").hidden = newCount === 0;
 
             selectedBook = null;

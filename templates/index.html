@@ -46,8 +46,14 @@
                 {% endif %}
             </p>
 
+            <!-- The <ul> tag in HTML creates an unordered list
+                 for items where the sequence doesn't matter. -->
             <ul id="book-list" class="book-list" aria-label="Books">
+                <!--  -->
                 {% for book in books %}
+
+                <!-- The <li> element defines a single list item
+                     inside the unordered list. -->
                 <li class="book-item">
                     <button
                         type="button"

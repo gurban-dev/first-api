@@ -1,7 +1,6 @@
 import sqlite3
 from pathlib import Path
 
-
 # Creates a Path object holding the absolute path to the directory
 # containing this script.
 BASE_DIR = Path(__file__).resolve().parent
