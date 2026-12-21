@@ -323,7 +323,15 @@ The SQL table is the database structure. Pydantic schemas describe data
 that comes into and goes out of the API; they are separate from the
 table definition.
 
+Term      What it is                  Responsibility
+SQL	      Query language	            Defines database operations.
+SQLite	  Database management system  Stores and manages data.
+sqlite3	  Python module	              Allows Python to interact with SQLite.
+
 ## Define the response schema
+
+A response schema defines the structure and validation rules for the
+data your API sends back to a client.
 
 Add a response schema to `app/schemas.py`. A client does not submit the
 ID when creating a book because SQLite creates it. The ID is included
@@ -365,6 +373,7 @@ router = APIRouter()
 @router.get("/books/{book_id}", response_model=BookResponse)
 def get_book(book_id: int):
     connection = get_connection()
+
     try:
         row = connection.execute(
             "SELECT id, title, author FROM books WHERE id = ?",
@@ -384,6 +393,24 @@ an integer. A value such as `/books/not-a-number` gets a `422
 Unprocessable Entity` response. The SQL placeholder keeps the ID as a
 query parameter rather than combining it into SQL text. The response
 model makes FastAPI validate and serialize the returned book.
+
+.fetchone() is a method provided by Python's sqlite3 module. It
+retrieves the next single row from the results of a SQL query.
+
+Since an SQL query can return multiple rows, and .fetchone()
+allows you to retrieve those rows one at a time.
+
+Suppose the following tuple is returned by SQLite and assigned to `row`:
+
+```python
+(1, "The Hobbit", "J.R.R. Tolkien")
+```
+
+By default, SQLite returns query results as tuples, meaning you must access individual values using numerical indexes (e.g., `row[0]`, `row[1]`, and `row[2]`).
+
+Converting the SQLite row into a Python dictionary makes the data easier to work with because you can access values using meaningful column names (e.g., `book["id"]`, `book["title"]`, and `book["author"]`).
+
+This also makes it convenient for FastAPI and Pydantic to work with the returned data. FastAPI can validate the dictionary against the `BookResponse` schema and serialize it into JSON before sending it to the client.
 
 ## Make a request
 
