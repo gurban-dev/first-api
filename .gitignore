@@ -1,5 +1,5 @@
 # Virtual environment.
-.first-api-venv/
+.first_api_venv/
 
 # Python cache files.
 __pycache__/
