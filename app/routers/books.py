@@ -12,7 +12,7 @@ router = APIRouter()
 # The following type annotation/hint forces the data to conform
 # to the BookCreate model:
 # book: BookCreate
-@router.post("/create-book")
+@router.post("/add-book")
 def create_book(book: BookCreate):
     # Open a connection to the database file.
     connection = get_connection()
@@ -158,7 +158,6 @@ def update_book(book_id: int, book: BookPatch):
 
 # book_id = 4
 # DELETE FROM books WHERE id = ?
-#
 @router.delete("/delete-book/{book_id}")
 def delete_book(book_id: int):
     connection = get_connection()

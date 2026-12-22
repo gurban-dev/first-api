@@ -25,7 +25,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.database import initialize_database
-from app.routers import books, examples, pages
+from app.routers import books, rest_books, examples, pages
 
 # Enables logging so that status updates are outputted while the
 # application runs.
@@ -101,5 +101,6 @@ app.mount(
 )
 
 app.include_router(books.router)
+app.include_router(rest_books.router)
 app.include_router(pages.router)
 app.include_router(examples.router)

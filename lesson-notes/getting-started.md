@@ -28,9 +28,9 @@ A virtual environment is an isolated environment for a Python project that keeps
 ## Environment Setup & Commands (Windows PowerShell)
 
 ### 1. Create a Virtual Environment
-Create an isolated virtual environment folder named `.first-api-venv`:
+Create an isolated virtual environment folder named `.first_api_venv`:
 ```powershell
-python -m venv .first-api-venv
+python -m venv .first_api_venv
 ```
 > **Note:** On Windows, the virtual environment folder will have a `Scripts` subdirectory, whereas on Linux, it will contain a subdirectory called `bin`.
 
@@ -43,7 +43,7 @@ Get-ChildItem -Force
 ### 3. Activate the Virtual Environment
 Always activate your virtual environment before installing project dependencies:
 ```powershell
-.first-api-venv\Scripts\Activate.ps1
+.first_api_venv\Scripts\Activate.ps1
 ```
 
 ### 4. Install FastAPI

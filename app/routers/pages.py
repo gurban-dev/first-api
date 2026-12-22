@@ -32,7 +32,8 @@ templates = Jinja2Templates(
 
 router = APIRouter()
 
-
+# include_in_schema=False hides this route from appearing
+# in at http://127.0.0.1:8000/docs.
 @router.get("/view-books", include_in_schema=False)
 def view_books(request: Request):
     # Establish a database connection.
@@ -52,7 +53,11 @@ def view_books(request: Request):
     all_books = []
 
     for book in books:
-        all_books.append(dict(book))
+        book_as_dict = dict(book)
+
+        print(f"book_as_dict: {book_as_dict}")
+
+        all_books.append(book_as_dict)
 
     return templates.TemplateResponse(
         request=request,

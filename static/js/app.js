@@ -142,7 +142,7 @@ bookForm.addEventListener("submit", async (event) => {
     // communicate with a server by sending HTTP requests and receiving
     // responses.
 
-    // "/create-book" is the URL of the backend endpoint we want to
+    // "/add-book" is the URL of the backend endpoint we want to
     // communicate with.
 
     // await tells JavaScript to wait until the server responds before
@@ -151,7 +151,7 @@ bookForm.addEventListener("submit", async (event) => {
     // The variable 'response' stores the response received from the
     // server.
     try {
-        const response = await fetch("/create-book", {
+        const response = await fetch("/add-book", {
             // A POST request sends information to the server to create
             // a new record in the database.
             method: "POST",

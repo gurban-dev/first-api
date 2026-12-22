@@ -37,3 +37,9 @@ class BookPatch(BaseModel):
 
     title: str | None = Field(default=None, min_length=1, max_length=200)
     author: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class BookResponse(BaseModel):
+    id: int
+    title: str = Field(min_length=1, max_length=200)
+    author: str = Field(min_length=1, max_length=120)
