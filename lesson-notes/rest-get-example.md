@@ -151,19 +151,26 @@ URL.
 
 ### 3. Standard HTTP methods
 
-Use the method to describe the operation:
+## HTTP Methods and REST API Operations
 
-  Method     Endpoint      Operation
-  ---------- ------------- --------------------------
-  `GET`      `/books`      Retrieve all books
-  `GET`      `/books/12`   Retrieve book 12
-  `POST`     `/books`      Create a book
-  `PUT`      `/books/12`   Replace book 12
-  `PATCH`    `/books/12`   Partially update book 12
-  `DELETE`   `/books/12`   Delete book 12
+Use the HTTP method to describe the operation:
 
-FastAPI provides decorators such as `@app.get()`, `@app.post()`,
-`@app.put()`, `@app.patch()`, and `@app.delete()`.
+| Method   | Endpoint     | Operation                    |
+|----------|--------------|------------------------------|
+| `GET`    | `/books`     | Retrieve all books           |
+| `GET`    | `/books/12`  | Retrieve book 12             |
+| `POST`   | `/books`     | Create a book                 |
+| `PUT`    | `/books/12`  | Replace book 12              |
+| `PATCH`  | `/books/12`  | Partially update book 12      |
+| `DELETE` | `/books/12`  | Delete book 12                |
+
+FastAPI provides decorators for each HTTP method:
+
+- `@app.get()`
+- `@app.post()`
+- `@app.put()`
+- `@app.patch()`
+- `@app.delete()`
 
 ### 4. Representations
 
