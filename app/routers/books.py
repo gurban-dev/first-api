@@ -22,9 +22,8 @@ router = APIRouter()
 
 # status_code=status.HTTP_201_CREATED tells FastAPI which status
 # code to return when this endpoint adds a new book to the database.
-
-# It isn't strictly necessary. Leaving it out will cause this endpoint
-# to return 200.
+# Including it isn't strictly necessary. Leaving it out will cause
+# this endpoint to return 200.
 @router.post(
     "/books",
     response_model=BookResponse,
