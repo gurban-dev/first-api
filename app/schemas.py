@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 # FastAPI needs a way to validate the JSON data received from
 # the client.
 
-# The BookCreate class is inheriting from BaseModel.
+# The AddBook class is inheriting from BaseModel.
 
 # Without BaseModel, a standard Python class is not capable of
 # identifying invalid data.
@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 # The predefined structure requires two incoming pieces of data
 # to use the exact lowercase keys "title" and "author", and both
 # values must be strings.
-class BookCreate(BaseModel):
+class AddBook(BaseModel):
     # ConfigDict(str_strip_whitespace=True) removes leading
     # and trailing spaces from all input strings automatically
     # before validating them.

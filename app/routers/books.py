@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 
 from app.database import get_connection
-from app.schemas import BookCreate, BookPatch
+from app.schemas import AddBook, BookPatch, BookResponse
 
 # This is for book-related endpoints.
 
@@ -10,10 +10,27 @@ from app.schemas import BookCreate, BookPatch
 router = APIRouter()
 
 # The following type annotation/hint forces the data to conform
-# to the BookCreate model:
-# book: BookCreate
-@router.post("/add-book")
-def create_book(book: BookCreate):
+# to the AddBook model:
+# book: AddBook
+# @router.post("/add-book")
+
+# /add-book is an action-oriented endpoint whereas /books is
+# a resource-oriented endpoint.
+
+# response_model=BookResponse tells FastAPI what structure the
+# API response should have.
+
+# status_code=status.HTTP_201_CREATED tells FastAPI which status
+# code to return when this endpoint adds a new book to the database.
+
+# It isn't strictly necessary. Leaving it out will cause this endpoint
+# to return 200.
+@router.post(
+    "/books",
+    response_model=BookResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def add_book(book: AddBook):
     # Open a connection to the database file.
     connection = get_connection()
 
@@ -67,7 +84,7 @@ def create_book(book: BookCreate):
 
 # 4. The server returns the updated book.
 @router.put("/replace-book/{book_id}")
-def replace_book(book_id: int, book: BookCreate):
+def replace_book(book_id: int, book: AddBook):
     # cursor is an object that provides information about the
     # operation that was performed.
     connection = get_connection()

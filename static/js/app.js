@@ -151,7 +151,7 @@ bookForm.addEventListener("submit", async (event) => {
     // The variable 'response' stores the response received from the
     // server.
     try {
-        const response = await fetch("/add-book", {
+        const response = await fetch("/books", {
             // A POST request sends information to the server to create
             // a new record in the database.
             method: "POST",
